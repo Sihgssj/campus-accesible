@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Buscar Ruta — Campus Accesible</title>
+  <link rel="stylesheet" href="../css/styles.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Fraunces:wght@600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<header class="header" role="banner">
+  <div class="header-inner">
+    <a href="../index.html" class="logo" aria-label="Campus Accesible">
+      <span class="logo-icon" aria-hidden="true">⬡</span>
+      <span class="logo-text">Campus <strong>Accesible</strong></span>
+    </a>
+    <nav class="nav" role="navigation" aria-label="Menú principal">
+      <a href="../index.html" class="nav-link">Mapa</a>
+      <a href="ruta.html" class="nav-link active">Rutas</a>
+      <a href="reportes.html" class="nav-link">Reportar</a>
+      <a href="admin.html" class="nav-link">Admin</a>
+    </nav>
+    <div class="header-actions">
+      <button class="btn-audio" id="btnAudio" aria-label="Activar audio">🔊</button>
+      <a href="perfil.html" class="btn-perfil">Perfil</a>
+    </div>
+  </div>
+</header>
+
+<main id="main-content">
+<div class="pagina-container">
+  <h1 class="pagina-titulo">♿ Buscar Ruta Accesible</h1>
+  <p class="pagina-subtitulo">Encuentra el camino más accesible entre dos puntos del campus, sin escaleras.</p>
+
+  <div class="form-card">
+    <h2 class="form-titulo">¿Desde dónde y hasta dónde?</h2>
+
+    <div class="form-grupo">
+      <label for="selectDesde" class="form-label">Punto de partida</label>
+      <select id="selectDesde" class="form-select" aria-required="true">
+        <option value="">— Selecciona un origen —</option>
+      </select>
+    </div>
+
+    <div class="form-grupo">
+      <label for="selectHasta" class="form-label">Destino</label>
+      <select id="selectHasta" class="form-select" aria-required="true">
+        <option value="">— Selecciona un destino —</option>
+      </select>
+    </div>
+
+    <div class="form-grupo">
+      <label style="display:flex;align-items:center;gap:.5rem;cursor:pointer;">
+        <input type="checkbox" id="checkAccesible" checked style="width:18px;height:18px;accent-color:#2d6a4f;"/>
+        <span style="font-size:.93rem;font-weight:500;">Solo rutas accesibles (sin escaleras, con rampas)</span>
+      </label>
+    </div>
+
+    <div style="display:flex;gap:.75rem;flex-wrap:wrap;">
+      <button class="btn-primario" id="btnBuscarRuta">🗺 Buscar ruta</button>
+      <button class="btn-secundario" id="btnLimpiar">Limpiar</button>
+    </div>
+  </div>
+
+  <!-- Resultado -->
+  <div id="resultadoRuta" class="ruta-resultado hidden" role="region" aria-live="polite" aria-label="Resultado de la ruta">
+    <h2 class="ruta-titulo" id="rutaTitulo"></h2>
+    <div id="rutaResumen" style="margin-bottom:1rem;padding:.75rem;background:#d8f3dc;border-radius:8px;font-size:.9rem;"></div>
+
+    <!-- Mini mapa de ruta -->
+    <div style="background:#f5f0e8;border-radius:8px;padding:1rem;margin-bottom:1rem;overflow-x:auto;">
+      <svg id="miniMapa" viewBox="0 0 750 200" style="width:100%;min-height:200px;"></svg>
+    </div>
+
+    <h3 style="font-size:.95rem;font-weight:600;margin-bottom:.5rem;">📋 Instrucciones paso a paso:</h3>
+    <ol class="instrucciones-lista" id="instruccionesList" aria-label="Instrucciones de la ruta"></ol>
+
+    <div style="margin-top:1rem;display:flex;gap:.75rem;flex-wrap:wrap;">
+      <button class="btn-primario" id="btnLeerRuta" aria-label="Escuchar instrucciones por audio">
+        🔊 Escuchar instrucciones
+      </button>
+      <button class="btn-secundario" id="btnGuardarRuta">⭐ Guardar destino</button>
+    </div>
+  </div>
+
+  <!-- Sin ruta -->
+  <div id="sinRuta" class="hidden" style="padding:2rem;text-align:center;background:white;border-radius:10px;box-shadow:0 2px 12px rgba(0,0,0,.1);">
+    <p style="font-size:1.1rem;">⚠️ No se encontró una ruta accesible entre los puntos seleccionados.</p>
+    <p style="color:#555;margin-top:.5rem;">Intenta desmarcar "Solo rutas accesibles" para ver todas las opciones.</p>
+  </div>
+
+  <!-- Accesos directos HU02 -->
+  <div class="form-card" style="margin-top:1.5rem;">
+    <h2 class="form-titulo">🚪 Rutas desde la Entrada Principal</h2>
+    <p style="font-size:.88rem;color:#555;margin-bottom:1rem;">Accesos directos para visitantes nuevos.</p>
+    <div id="rutasRapidas" style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;"></div>
+  </div>
+</div>
+</main>
+
+<div id="toastContainer" aria-live="assertive"></div>
+
+<footer class="footer">
+  <p>Campus Accesible · <a href="reportes.html">Reportar barrera</a></p>
+</footer>
+
+<script src="../js/config.js"></script>
+<script src="../js/api.js"></script>
+<script src="../js/audio.js"></script>
+<script>
+// Adaptar rutas base para páginas internas
+CONFIG.API_BASE = 'http://localhost:3000/api';
+
+document.addEventListener('DOMContentLoaded', async () => {
+  // Cargar edificios en selects
+  const edificios = await API.edificios();
+
+  const opts = edificios.map(e => `<option value="${e.id}">${e.nombre}</option>`).join('');
+  document.getElementById('selectDesde').innerHTML += opts;
+  document.getElementById('selectHasta').innerHTML += opts;
+
+  // Pre-seleccionar desde parámetro URL
+  const params = new URLSearchParams(window.location.search);
+  const hastaParam = params.get('hasta');
+  if (hastaParam) {
+    document.getElementById('selectHasta').value = hastaParam;
+    // Origen por defecto: entrada principal
+    const entrada = edificios.find(e => e.tipo === 'acceso');
+    if (entrada) document.getElementById('selectDesde').value = entrada.id;
+  }
+
+  // Rutas rápidas desde entrada
+  const entrada = edificios.find(e => e.tipo === 'acceso');
+  const rutasRapidas = document.getElementById('rutasRapidas');
+  if (entrada) {
+    const destinos = edificios.filter(e => e.id !== entrada.id && e.tipo !== 'acceso').slice(0, 6);
+    rutasRapidas.innerHTML = destinos.map(d => `
+      <button class="accion-btn" data-hasta="${d.id}" aria-label="Ruta accesible a ${d.nombre}">
+        🗺 → ${d.nombre}
+      </button>
+    `).join('');
+    rutasRapidas.querySelectorAll('.accion-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById('selectDesde').value = entrada.id;
+        document.getElementById('selectHasta').value = btn.dataset.hasta;
+        buscarRuta();
+      });
+    });
+  }
+
+  // Botones
+  document.getElementById('btnBuscarRuta').addEventListener('click', buscarRuta);
+  document.getElementById('btnLimpiar').addEventListener('click', () => {
+    document.getElementById('selectDesde').value = '';
+    document.getElementById('selectHasta').value = '';
+    document.getElementById('resultadoRuta').classList.add('hidden');
+    document.getElementById('sinRuta').classList.add('hidden');
+  });
+});
+
+let rutaActual = null;
+
+async function buscarRuta() {
+  const desde = document.getElementById('selectDesde').value;
+  const hasta = document.getElementById('selectHasta').value;
+  const accesible = document.getElementById('checkAccesible').checked;
+
+  if (!desde || !hasta) { mostrarToast('Selecciona origen y destino', 'error'); return; }
+  if (desde === hasta) { mostrarToast('El origen y destino son iguales', 'error'); return; }
+
+  const btn = document.getElementById('btnBuscarRuta');
+  btn.textContent = 'Calculando...'; btn.disabled = true;
+
+  try {
+    const ruta = await API.ruta(desde, hasta, accesible);
+    rutaActual = ruta;
+    mostrarResultado(ruta);
+  } catch (e) {
+    document.getElementById('sinRuta').classList.remove('hidden');
+    document.getElementById('resultadoRuta').classList.add('hidden');
+  } finally {
+    btn.textContent = '🗺 Buscar ruta'; btn.disabled = false;
+  }
+}
+
+function mostrarResultado(ruta) {
+  document.getElementById('sinRuta').classList.add('hidden');
+  document.getElementById('resultadoRuta').classList.remove('hidden');
+
+  document.getElementById('rutaTitulo').textContent =
+    `Ruta: ${ruta.desde.nombre} → ${ruta.hasta.nombre}`;
+
+  document.getElementById('rutaResumen').innerHTML = `
+    <strong>Distancia aproximada:</strong> ${ruta.distanciaAprox} &nbsp;|&nbsp;
+    <strong>Accesible:</strong> ${ruta.accesible ? '✅ Sí, sin escaleras' : '⚠️ Puede tener escaleras'} &nbsp;|&nbsp;
+    <strong>Paradas:</strong> ${ruta.pasos.length} puntos
+  `;
+
+  // Instrucciones
+  const lista = document.getElementById('instruccionesList');
+  lista.innerHTML = ruta.instrucciones.map(i => `<li class="instruccion-item">${i}</li>`).join('');
+
+  // Mini mapa
+  dibujarMiniMapa(ruta.coordenadas);
+
+  // Botón audio
+  document.getElementById('btnLeerRuta').onclick = () => {
+    AUDIO.hablar(ruta.instrucciones.join('. '));
+  };
+
+  // Botón favorito
+  document.getElementById('btnGuardarRuta').onclick = async () => {
+    const usuario = getUsuario();
+    if (!usuario) { mostrarToast('Inicia sesión para guardar favoritos', 'error'); return; }
+    try {
+      await API.agregarFavorito(usuario.id, ruta.hasta.id);
+      mostrarToast(`${ruta.hasta.nombre} guardado en favoritos ⭐`, 'exito');
+    } catch { mostrarToast('Error al guardar', 'error'); }
+  };
+}
+
+function dibujarMiniMapa(coordenadas) {
+  const svg = document.getElementById('miniMapa');
+  svg.innerHTML = '';
+
+  if (!coordenadas || coordenadas.length < 2) return;
+
+  // Escalar coordenadas al mini mapa
+  const xs = coordenadas.map(c => c.x);
+  const ys = coordenadas.map(c => c.y);
+  const minX = Math.min(...xs) - 40, maxX = Math.max(...xs) + 40;
+  const minY = Math.min(...ys) - 30, maxY = Math.max(...ys) + 30;
+  const scaleX = v => ((v - minX) / (maxX - minX)) * 700 + 25;
+  const scaleY = v => ((v - minY) / (maxY - minY)) * 160 + 20;
+
+  // Líneas
+  for (let i = 0; i < coordenadas.length - 1; i++) {
+    const a = coordenadas[i], b = coordenadas[i + 1];
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('x1', scaleX(a.x)); line.setAttribute('y1', scaleY(a.y));
+    line.setAttribute('x2', scaleX(b.x)); line.setAttribute('y2', scaleY(b.y));
+    line.setAttribute('stroke', '#e07a5f'); line.setAttribute('stroke-width', '3');
+    line.setAttribute('stroke-dasharray', '8 4');
+    svg.appendChild(line);
+  }
+
+  // Puntos y labels
+  coordenadas.forEach((c, i) => {
+    const cx = scaleX(c.x), cy = scaleY(c.y);
+    const esInicio = i === 0, esFin = i === coordenadas.length - 1;
+    const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    circle.setAttribute('cx', cx); circle.setAttribute('cy', cy);
+    circle.setAttribute('r', esInicio || esFin ? 10 : 6);
+    circle.setAttribute('fill', esInicio ? '#2d6a4f' : esFin ? '#e07a5f' : 'white');
+    circle.setAttribute('stroke', '#e07a5f'); circle.setAttribute('stroke-width', '2');
+    svg.appendChild(circle);
+
+    const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    t.setAttribute('x', cx); t.setAttribute('y', cy - 14);
+    t.setAttribute('text-anchor', 'middle'); t.setAttribute('font-size', '9');
+    t.setAttribute('font-family', 'DM Sans, sans-serif'); t.setAttribute('fill', '#333');
+    t.setAttribute('font-weight', '600');
+    t.textContent = c.nombre.split(' ').slice(0, 2).join(' ');
+    svg.appendChild(t);
+
+    if (esInicio || esFin) {
+      const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      label.setAttribute('x', cx); label.setAttribute('y', cy + 4);
+      label.setAttribute('text-anchor', 'middle'); label.setAttribute('font-size', '8');
+      label.setAttribute('fill', 'white'); label.setAttribute('font-weight', '700');
+      label.textContent = esInicio ? 'A' : 'B';
+      svg.appendChild(label);
+    }
+  });
+}
+</script>
+</body>
+</html>

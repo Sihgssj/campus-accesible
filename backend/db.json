@@ -1,0 +1,308 @@
+{
+  "edificios": [
+    {
+      "id": "e1",
+      "numero": "4",
+      "nombre": "Biblioteca (4)",
+      "tipo": "academico",
+      "x": 250,
+      "y": 118,
+      "descripcion": "Biblioteca principal del campus (edificio 4)",
+      "ascensor": false,
+      "rampa": true
+    },
+    {
+      "id": "e2",
+      "numero": "7",
+      "nombre": "Edificio M7",
+      "tipo": "academico",
+      "x": 660,
+      "y": 130,
+     "descripcion": "Edificio M7 del campus",
+      "ascensor": true,
+      "rampa": true
+    },
+    {
+      "id": "e3",
+      "numero": "3",
+      "nombre": "Casino (al lado de 2)",
+      "tipo": "servicio",
+      "x": 320,
+      "y": 230,
+      "descripcion": "Casino del campus, ubicado junto al Modulo M2",
+      "ascensor": false,
+      "rampa": true
+    },
+    {
+      "id": "e4",
+      "numero": "1",
+      "nombre": "Edificio M1 (1)",
+      "tipo": "academico",
+      "x": 235,
+      "y": 260,
+      "descripcion": "Edificio M1, al frente del numero 13",
+      "ascensor": false,
+      "rampa": true
+    },
+    {
+      "id": "e5",
+      "numero": "12",
+      "nombre": "Gimnasio",
+      "tipo": "deporte",
+      "x": 357,
+      "y": 450,
+      "descripcion": "Instalaciones deportivas",
+      "ascensor": false,
+      "rampa": false
+    },
+    {
+      "id": "e6",
+      "numero": "2",
+      "nombre": "Edificio M2 (2)",
+      "tipo": "academico",
+      "x": 398,
+      "y": 250,
+      "descripcion": "Edificio identificado como M2 en el plano",
+      "ascensor": false,
+      "rampa": true
+    },
+    {
+      "id": "e7",
+      "numero": "6",
+      "nombre": "Edificio M6",
+      "tipo": "academico",
+      "x": 885,
+      "y": 277,
+      "descripcion": "Edificio M6 del campus",
+      "ascensor": true,
+      "rampa": true
+    },
+    {
+      "id": "e8",
+      "numero": "5",
+      "nombre": "Edificio M5 (5)",
+      "tipo": "academico",
+      "x": 786,
+      "y": 434,
+      "descripcion": "Edificio identificado como M5 en el plano",
+      "ascensor": false,
+      "rampa": true
+    },
+    {
+      "id": "e9",
+      "numero": "15",
+      "nombre": "Cancha (15)",
+      "tipo": "deporte",
+      "x": 798,
+      "y": 60,
+      "descripcion": "Cancha principal del campus, identificada como 15",
+      "ascensor": false,
+      "rampa": true
+    },
+    {
+      "id": "e10",
+      "numero": "16",
+      "nombre": "CEFAM (16)",
+      "tipo": "servicio",
+      "x": 200,
+      "y": 450,
+      "descripcion": "Centro de Atención Médica (CEFAM), edificio 16 del campus",
+      "ascensor": false,
+      "rampa": true
+    },
+    {
+      "id": "e11",
+      "numero": "3",
+      "nombre": "Edificio M3 (3)",
+      "tipo": "academico",
+      "x": 550,
+      "y": 240,
+      "descripcion": "Edificio M3 del campus, zona central",
+      "ascensor": false,
+      "rampa": true
+    }
+  ],
+  "banos": [
+    {
+      "id": "b1",
+      "nombre": "Baño Accesible Biblioteca (4)",
+      "x": 250,
+      "y": 300,
+      "accesible": true
+    },
+    {
+      "id": "b2",
+      "nombre": "Baño Accesible Casino",
+      "x": 360,
+      "y": 370,
+      "accesible": true
+    },
+    {
+      "id": "b3",
+      "nombre": "Baño Accesible Facultad",
+      "x": 510,
+      "y": 170,
+      "accesible": true
+    },
+    {
+      "id": "b4",
+      "nombre": "Baño Rectoría",
+      "x": 210,
+      "y": 310,
+      "accesible": true
+    },
+    {
+      "id": "b5",
+      "nombre": "Baños y duchas (12)",
+      "x": 620,
+      "y": 390,
+      "accesible": true
+    }
+  ],
+  "zonas_tranquilas": [
+    {
+      "id": "z1",
+      "nombre": "Jardín Central",
+      "x": 350,
+      "y": 280,
+      "descripcion": "Área verde tranquila entre edificios"
+    },
+    {
+      "id": "z2",
+      "nombre": "Sala de Estudios Silenciosa",
+      "x": 295,
+      "y": 195,
+      "descripcion": "Zona silenciosa en Biblioteca"
+    },
+    {
+      "id": "z3",
+      "nombre": "Terraza Rectoría",
+      "x": 195,
+      "y": 290,
+      "descripcion": "Terraza exterior tranquila"
+    }
+  ],
+  "ascensores": [
+    {
+      "id": "a1",
+      "edificio_id": "e2",
+      "nombre": "Ascensor M7",
+      "disponible": true
+    },
+    {
+      "id": "a2",
+      "edificio_id": "e7",
+      "nombre": "Ascensor M6",
+      "disponible": true
+    },
+    {
+      "id": "a3",
+      "edificio_id": "e4",
+      "nombre": "Ascensor Rectoría",
+      "disponible": false
+    },
+    {
+      "id": "a4",
+      "edificio_id": "e7",
+      "nombre": "Ascensor Laboratorios",
+      "disponible": true
+    }
+  ],
+  "rampas": [
+    {
+      "id": "r1",
+      "nombre": "Rampa Entrada Principal",
+      "x": 340,
+      "y": 490,
+      "disponible": true
+    },
+    {
+      "id": "r2",
+      "nombre": "Rampa Biblioteca Norte",
+      "x": 285,
+      "y": 210,
+      "disponible": true
+    },
+    {
+      "id": "r3",
+      "nombre": "Rampa Casino",
+      "x": 340,
+      "y": 360,
+      "disponible": true
+    },
+    {
+      "id": "r4",
+      "nombre": "Rampa Ingeniería",
+      "x": 490,
+      "y": 160,
+      "disponible": true
+    },
+    {
+      "id": "r5",
+      "nombre": "Rampa Centro Médico",
+      "x": 140,
+      "y": 160,
+      "disponible": false
+    }
+  ],
+  "rutas": [
+    {
+      "id": "ruta1",
+      "desde": "e8",
+      "hasta": "e1",
+      "pasos": [
+        "e8",
+        "e4",
+        "e1"
+      ],
+      "accesible": true,
+      "descripcion": "Entrada → Rectoría → Biblioteca"
+    },
+    {
+      "id": "ruta2",
+      "desde": "e8",
+      "hasta": "e2",
+      "pasos": [
+        "e8",
+        "e1",
+        "e2"
+      ],
+      "accesible": true,
+      "descripcion": "Entrada → Biblioteca → Ingeniería"
+    },
+    {
+      "id": "ruta3",
+      "desde": "e8",
+      "hasta": "e3",
+      "pasos": [
+        "e8",
+        "e3"
+      ],
+      "accesible": true,
+      "descripcion": "Entrada → Casino"
+    },
+    {
+      "id": "ruta4",
+      "desde": "e8",
+      "hasta": "e7",
+      "pasos": [
+        "e8",
+        "e3",
+        "e7"
+      ],
+      "accesible": true,
+      "descripcion": "Entrada → Casino → Laboratorios"
+    }
+  ],
+  "reportes": [],
+  "usuarios": [
+    {
+      "id": "u1",
+      "nombre": "Admin",
+      "email": "admin@campus.cl",
+      "rol": "admin",
+      "favoritos": []
+    }
+  ],
+  "sesiones": {}
+}

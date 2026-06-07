@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Panel Admin — Campus Accesible</title>
+  <link rel="stylesheet" href="../css/styles.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Fraunces:wght@600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<header class="header" role="banner">
+  <div class="header-inner">
+    <a href="../index.html" class="logo">
+      <span class="logo-icon" aria-hidden="true">⬡</span>
+      <span class="logo-text">Campus <strong>Accesible</strong></span>
+    </a>
+    <nav class="nav" role="navigation">
+      <a href="../index.html" class="nav-link">Mapa</a>
+      <a href="ruta.html" class="nav-link">Rutas</a>
+      <a href="reportes.html" class="nav-link">Reportar</a>
+      <a href="admin.html" class="nav-link active">Admin</a>
+    </nav>
+    <div class="header-actions">
+      <button class="btn-audio" id="btnAudio" aria-label="Activar audio">🔊</button>
+      <a href="perfil.html" class="btn-perfil">Perfil</a>
+    </div>
+  </div>
+</header>
+
+<main id="main-content">
+<div class="pagina-container">
+  <h1 class="pagina-titulo">🔧 Panel de Administración</h1>
+  <p class="pagina-subtitulo">Gestiona el estado de ascensores, rampas y barreras del campus.</p>
+
+  <div style="background:#fff8e1;border:1.5px solid #f9a825;border-radius:10px;padding:1rem;margin-bottom:1.5rem;font-size:.9rem;" role="note">
+    <strong>⚠️ Área restringida:</strong> Este panel es solo para funcionarios administrativos del campus.
+  </div>
+
+  <!-- HU05: Gestión ascensores -->
+  <div class="form-card">
+    <h2 class="form-titulo">🛗 Estado de Ascensores</h2>
+    <p style="font-size:.88rem;color:#555;margin-bottom:1rem;">
+      Actualiza el estado de disponibilidad de cada ascensor en tiempo real.
+    </p>
+    <div class="admin-grid" id="gridAscensores" aria-live="polite" aria-label="Lista de ascensores">
+      <div class="loading-mini">Cargando ascensores...</div>
+    </div>
+  </div>
+
+  <!-- Gestión de Rampas -->
+  <div class="form-card">
+    <h2 class="form-titulo">♿ Estado de Rampas</h2>
+    <div id="gridRampas" aria-live="polite">
+      <div class="loading-mini">Cargando rampas...</div>
+    </div>
+  </div>
+
+  <!-- Reportes pendientes -->
+  <div class="form-card">
+    <h2 class="form-titulo">📋 Reportes Pendientes</h2>
+    <div id="reportesPendientes" aria-live="polite">
+      <div class="loading-mini">Cargando reportes...</div>
+    </div>
+  </div>
+
+  <!-- Resumen estado campus -->
+  <div class="form-card" style="background:#f5f0e8;">
+    <h2 class="form-titulo">📊 Resumen del Campus</h2>
+    <div id="resumenCampus" style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;">
+      <div class="loading-mini">Cargando...</div>
+    </div>
+  </div>
+</div>
+</main>
+
+<div id="toastContainer" aria-live="assertive"></div>
+<footer class="footer">
+  <p>Campus Accesible · Panel de Administración · <a href="../index.html">Ir al mapa</a></p>
+</footer>
+
+<script src="../js/config.js"></script>
+<script src="../js/api.js"></script>
+<script src="../js/audio.js"></script>
+<script>
+CONFIG.API_BASE = 'http://localhost:3000/api';
+
+document.addEventListener('DOMContentLoaded', async () => {
+  await Promise.all([
+    cargarAscensores(),
+    cargarRampas(),
+    cargarReportesPendientes(),
+    cargarResumen()
+  ]);
+});
+
+async function cargarAscensores() {
+  const grid = document.getElementById('gridAscensores');
+  try {
+    const ascensores = await API.ascensores();
+    grid.innerHTML = ascensores.map(a => `
+      <div class="ascensor-card" id="card-${a.id}">
+        <div>
+          <div style="font-weight:600;font-size:.95rem;">${a.nombre}</div>
+          <div style="font-size:.8rem;color:#666;">${a.edificio?.nombre || ''}</div>
+          <div id="estado-${a.id}" style="font-size:.82rem;font-weight:600;margin-top:.25rem;color:${a.disponible ? '#27ae60' : '#e74c3c'}">
+            ${a.disponible ? '✓ Disponible' : '✗ Fuera de servicio'}
+          </div>
+        </div>
+        <label class="switch" aria-label="Cambiar estado de ${a.nombre}">
+          <input type="checkbox" id="toggle-${a.id}" ${a.disponible ? 'checked' : ''}
+            onchange="cambiarAscensor('${a.id}', this.checked)"/>
+          <span class="slider"></span>
+        </label>
+      </div>
+    `).join('');
+  } catch {
+    grid.innerHTML = '<p style="color:#c0392b;">Error al cargar ascensores.</p>';
+  }
+}
+
+async function cambiarAscensor(id, disponible) {
+  try {
+    await API.actualizarAscensor(id, disponible);
+    const estadoEl = document.getElementById(`estado-${id}`);
+    if (estadoEl) {
+      estadoEl.textContent = disponible ? '✓ Disponible' : '✗ Fuera de servicio';
+      estadoEl.style.color = disponible ? '#27ae60' : '#e74c3c';
+    }
+    mostrarToast(`Ascensor ${disponible ? 'marcado como disponible' : 'marcado fuera de servicio'}`, 'exito');
+    if (AUDIO.activo) AUDIO.hablar(`Ascensor ${disponible ? 'disponible' : 'fuera de servicio'}`);
+  } catch {
+    mostrarToast('Error al actualizar ascensor', 'error');
+  }
+}
+
+async function cargarRampas() {
+  const div = document.getElementById('gridRampas');
+  try {
+    const rampas = await API.rampas();
+    div.innerHTML = `<div class="admin-grid">` + rampas.map(r => `
+      <div class="ascensor-card">
+        <div>
+          <div style="font-weight:600;font-size:.9rem;">${r.nombre}</div>
+          <div style="font-size:.82rem;font-weight:600;margin-top:.25rem;color:${r.disponible ? '#27ae60' : '#e74c3c'}">
+            ${r.disponible ? '✓ Libre' : '✗ Bloqueada'}
+          </div>
+        </div>
+        <span style="font-size:1.4rem;">${r.disponible ? '♿' : '⛔'}</span>
+      </div>
+    `).join('') + '</div>';
+  } catch {
+    div.innerHTML = '<p style="color:#c0392b;">Error al cargar rampas.</p>';
+  }
+}
+
+async function cargarReportesPendientes() {
+  const div = document.getElementById('reportesPendientes');
+  try {
+    const reportes = await API.reportes();
+    const pendientes = reportes.filter(r => r.estado === 'pendiente');
+    if (pendientes.length === 0) {
+      div.innerHTML = '<p style="color:#27ae60;font-size:.9rem;">✅ Sin reportes pendientes.</p>';
+      return;
+    }
+    div.innerHTML = pendientes.map(r => `
+      <div class="reporte-card">
+        <div class="reporte-tipo">${r.tipo.replace(/_/g,' ')}</div>
+        <div class="reporte-desc">${escHtml(r.descripcion)}</div>
+        <div class="reporte-meta">📍 ${r.ubicacion || 'Sin ubicación'} · ${new Date(r.fecha).toLocaleString('es-CL')}</div>
+      </div>
+    `).join('');
+  } catch {
+    div.innerHTML = '<p style="color:#c0392b;">Error al cargar reportes.</p>';
+  }
+}
+
+async function cargarResumen() {
+  const div = document.getElementById('resumenCampus');
+  try {
+    const [ascensores, rampas, reportes] = await Promise.all([
+      API.ascensores(), API.rampas(), API.reportes()
+    ]);
+    const ascOk = ascensores.filter(a => a.disponible).length;
+    const rampasOk = rampas.filter(r => r.disponible).length;
+    const reportesPend = reportes.filter(r => r.estado === 'pendiente').length;
+
+    div.innerHTML = `
+      <div style="text-align:center;padding:1rem;background:white;border-radius:8px;">
+        <div style="font-size:2rem;font-weight:700;color:#2d6a4f;">${ascOk}/${ascensores.length}</div>
+        <div style="font-size:.85rem;color:#666;">Ascensores disponibles</div>
+      </div>
+      <div style="text-align:center;padding:1rem;background:white;border-radius:8px;">
+        <div style="font-size:2rem;font-weight:700;color:#457b9d;">${rampasOk}/${rampas.length}</div>
+        <div style="font-size:.85rem;color:#666;">Rampas disponibles</div>
+      </div>
+      <div style="text-align:center;padding:1rem;background:white;border-radius:8px;">
+        <div style="font-size:2rem;font-weight:700;color:${reportesPend > 0 ? '#e07a5f' : '#27ae60'};">${reportesPend}</div>
+        <div style="font-size:.85rem;color:#666;">Reportes pendientes</div>
+      </div>
+    `;
+  } catch {
+    div.innerHTML = '<p style="color:#c0392b;">Error al cargar resumen.</p>';
+  }
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "name": "campus-accesible-backend",
+  "version": "1.0.0",
+  "main": "server.js",
+  "description": "API y servidor web (solo módulos nativos de Node.js)"
+}

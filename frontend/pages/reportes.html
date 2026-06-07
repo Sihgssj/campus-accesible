@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Reportar Barrera — Campus Accesible</title>
+  <link rel="stylesheet" href="../css/styles.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Fraunces:wght@600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<header class="header" role="banner">
+  <div class="header-inner">
+    <a href="../index.html" class="logo">
+      <span class="logo-icon" aria-hidden="true">⬡</span>
+      <span class="logo-text">Campus <strong>Accesible</strong></span>
+    </a>
+    <nav class="nav" role="navigation" aria-label="Menú principal">
+      <a href="../index.html" class="nav-link">Mapa</a>
+      <a href="ruta.html" class="nav-link">Rutas</a>
+      <a href="reportes.html" class="nav-link active">Reportar</a>
+      <a href="admin.html" class="nav-link">Admin</a>
+    </nav>
+    <div class="header-actions">
+      <button class="btn-audio" id="btnAudio" aria-label="Activar audio">🔊</button>
+      <a href="perfil.html" class="btn-perfil">Perfil</a>
+    </div>
+  </div>
+</header>
+
+<main id="main-content">
+<div class="pagina-container">
+  <h1 class="pagina-titulo">⚠️ Reportar Barrera</h1>
+  <p class="pagina-subtitulo">Ayuda a mejorar la accesibilidad del campus reportando obstáculos o problemas.</p>
+
+  <!-- Formulario HU04 -->
+  <div class="form-card">
+    <h2 class="form-titulo">Nuevo reporte</h2>
+
+    <form id="formReporte" novalidate>
+      <div class="form-grupo">
+        <label for="tipoReporte" class="form-label">Tipo de problema <span aria-hidden="true">*</span></label>
+        <select id="tipoReporte" class="form-select" required aria-required="true">
+          <option value="">— Selecciona un tipo —</option>
+          <option value="rampa_bloqueada">♿ Rampa bloqueada</option>
+          <option value="ascensor_averiado">🛗 Ascensor averiado</option>
+          <option value="bano_inaccesible">🚻 Baño no accesible</option>
+          <option value="obra_obstruccion">🚧 Obra o construcción obstruyendo paso</option>
+          <option value="pavimento_deteriorado">🪨 Pavimento deteriorado</option>
+          <option value="señalizacion_faltante">🔤 Señalización insuficiente</option>
+          <option value="otro">❓ Otro</option>
+        </select>
+        <div class="form-error" id="errorTipo" role="alert">Por favor selecciona el tipo de problema.</div>
+      </div>
+
+      <div class="form-grupo">
+        <label for="ubicacionReporte" class="form-label">Ubicación</label>
+        <select id="ubicacionReporte" class="form-select">
+          <option value="">— Selecciona un edificio o área —</option>
+        </select>
+      </div>
+
+      <div class="form-grupo">
+        <label for="descripcionReporte" class="form-label">Descripción del problema <span aria-hidden="true">*</span></label>
+        <textarea id="descripcionReporte" class="form-textarea" required aria-required="true"
+          placeholder="Describe el problema con el mayor detalle posible. Ej: La rampa de acceso norte de la Biblioteca está bloqueada por cajas."
+          maxlength="500"></textarea>
+        <div class="form-hint">Máximo 500 caracteres. <span id="contadorChars">0</span>/500</div>
+        <div class="form-error" id="errorDesc" role="alert">Por favor escribe una descripción del problema.</div>
+      </div>
+
+      <div style="display:flex;gap:.75rem;align-items:center;flex-wrap:wrap;">
+        <button type="submit" class="btn-primario" id="btnEnviarReporte">
+          ⚠️ Enviar reporte
+        </button>
+        <span style="font-size:.82rem;color:#666;">Tu reporte ayuda a otros usuarios</span>
+      </div>
+    </form>
+
+    <!-- Éxito -->
+    <div id="reporteExito" class="hidden" style="margin-top:1rem;padding:1rem;background:#d8f3dc;border-radius:8px;" role="status" aria-live="polite">
+      <strong>✅ Reporte enviado</strong><br>
+      <span id="reporteExitoMsg"></span>
+    </div>
+  </div>
+
+  <!-- Lista de reportes recientes -->
+  <div class="form-card">
+    <h2 class="form-titulo">📋 Reportes recientes</h2>
+    <div id="listaReportes" aria-live="polite" aria-label="Lista de reportes recientes">
+      <div class="loading-mini">Cargando reportes...</div>
+    </div>
+  </div>
+</div>
+</main>
+
+<div id="toastContainer" aria-live="assertive"></div>
+<footer class="footer">
+  <p>Campus Accesible · <a href="../index.html">Volver al mapa</a></p>
+</footer>
+
+<script src="../js/config.js"></script>
+<script src="../js/api.js"></script>
+<script src="../js/audio.js"></script>
+<script>
+CONFIG.API_BASE = 'http://localhost:3000/api';
+
+const TIPO_LABELS = {
+  rampa_bloqueada: '♿ Rampa bloqueada',
+  ascensor_averiado: '🛗 Ascensor averiado',
+  bano_inaccesible: '🚻 Baño inaccesible',
+  obra_obstruccion: '🚧 Obra/Obstrucción',
+  pavimento_deteriorado: '🪨 Pavimento deteriorado',
+  señalizacion_faltante: '🔤 Señalización insuficiente',
+  otro: '❓ Otro'
+};
+
+document.addEventListener('DOMContentLoaded', async () => {
+  // Cargar edificios en select de ubicación
+  const edificios = await API.edificios();
+  const select = document.getElementById('ubicacionReporte');
+  edificios.forEach(e => {
+    const opt = document.createElement('option');
+    opt.value = e.nombre;
+    opt.textContent = e.nombre;
+    select.appendChild(opt);
+  });
+
+  // Contador de caracteres
+  const textarea = document.getElementById('descripcionReporte');
+  textarea.addEventListener('input', () => {
+    document.getElementById('contadorChars').textContent = textarea.value.length;
+  });
+
+  // Formulario
+  document.getElementById('formReporte').addEventListener('submit', async e => {
+    e.preventDefault();
+    const tipo = document.getElementById('tipoReporte').value;
+    const descripcion = textarea.value.trim();
+    const ubicacion = document.getElementById('ubicacionReporte').value;
+
+    // Validación
+    let valido = true;
+    if (!tipo) { document.getElementById('errorTipo').style.display = 'block'; valido = false; }
+    else document.getElementById('errorTipo').style.display = 'none';
+    if (!descripcion) { document.getElementById('errorDesc').style.display = 'block'; valido = false; }
+    else document.getElementById('errorDesc').style.display = 'none';
+    if (!valido) return;
+
+    const btn = document.getElementById('btnEnviarReporte');
+    btn.textContent = 'Enviando...'; btn.disabled = true;
+
+    try {
+      const result = await API.crearReporte({ tipo, descripcion, ubicacion });
+      document.getElementById('reporteExitoMsg').textContent =
+        `Problema "${TIPO_LABELS[tipo]}" reportado${ubicacion ? ' en ' + ubicacion : ''}. Gracias por tu aporte.`;
+      document.getElementById('reporteExito').classList.remove('hidden');
+      document.getElementById('formReporte').reset();
+      document.getElementById('contadorChars').textContent = '0';
+      if (AUDIO.activo) AUDIO.hablar('Reporte enviado exitosamente. Gracias por tu aporte al campus accesible.');
+      await cargarReportes();
+    } catch (err) {
+      mostrarToast('Error al enviar el reporte: ' + err.message, 'error');
+    } finally {
+      btn.textContent = '⚠️ Enviar reporte'; btn.disabled = false;
+    }
+  });
+
+  await cargarReportes();
+});
+
+async function cargarReportes() {
+  const div = document.getElementById('listaReportes');
+  try {
+    const reportes = await API.reportes();
+    if (reportes.length === 0) {
+      div.innerHTML = '<p style="color:#666;font-size:.9rem;">No hay reportes recientes.</p>';
+      return;
+    }
+    div.innerHTML = reportes.slice(0, 10).map(r => `
+      <div class="reporte-card">
+        <div class="reporte-tipo">${TIPO_LABELS[r.tipo] || r.tipo}</div>
+        <div class="reporte-desc">${escHtml(r.descripcion)}</div>
+        <div class="reporte-meta">
+          📍 ${r.ubicacion || 'Sin ubicación específica'} &nbsp;·&nbsp;
+          📅 ${new Date(r.fecha).toLocaleString('es-CL', { dateStyle: 'medium', timeStyle: 'short' })} &nbsp;·&nbsp;
+          Estado: <strong>${r.estado}</strong>
+        </div>
+      </div>
+    `).join('');
+  } catch {
+    div.innerHTML = '<p style="color:#c0392b;">Error al cargar reportes.</p>';
+  }
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+</script>
+</body>
+</html>

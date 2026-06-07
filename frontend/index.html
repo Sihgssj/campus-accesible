@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campus Accesible</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Fraunces:wght@600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header" role="banner">
+  <div class="header-inner">
+    <a href="index.html" class="logo" aria-label="Campus Accesible - Ir al inicio">
+      <span class="logo-icon" aria-hidden="true">⬡</span>
+      <span class="logo-text">Campus <strong>Accesible</strong></span>
+    </a>
+    <nav class="nav" role="navigation" aria-label="Menú principal">
+      <a href="index.html" class="nav-link active">Mapa</a>
+      <a href="pages/ruta.html" class="nav-link">Rutas</a>
+      <a href="pages/reportes.html" class="nav-link">Reportar</a>
+      <a href="pages/admin.html" class="nav-link">Admin</a>
+    </nav>
+    <div class="header-actions">
+      <button class="btn-audio" id="btnAudio" aria-label="Activar instrucciones de audio" title="Audio">
+        <span aria-hidden="true">🔊</span>
+      </button>
+      <a href="pages/perfil.html" class="btn-perfil" aria-label="Mi perfil">Perfil</a>
+    </div>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main id="main-content">
+  <!-- BUSCADOR -->
+  <section class="search-bar" aria-label="Búsqueda de ubicaciones">
+    <div class="search-inner">
+      <label for="busqueda" class="sr-only">Buscar sala o edificio</label>
+      <input type="search" id="busqueda" class="search-input"
+        placeholder="Buscar sala, edificio o servicio..."
+        aria-label="Buscar en el campus"
+        autocomplete="off" />
+      <button class="search-btn" id="btnBuscar" aria-label="Buscar">
+        <span aria-hidden="true">🔍</span> Buscar
+      </button>
+    </div>
+    <div id="resultadosBusqueda" class="search-results" role="region" aria-live="polite" aria-label="Resultados de búsqueda"></div>
+  </section>
+
+  <!-- FILTROS DE MAPA -->
+  <section class="filtros" aria-label="Filtros del mapa">
+    <div class="filtros-inner">
+      <span class="filtros-label">Mostrar:</span>
+      <button class="filtro-btn activo" data-capa="edificios" aria-pressed="true">🏛 Edificios</button>
+      <button class="filtro-btn activo" data-capa="rampas" aria-pressed="true">♿ Rampas</button>
+      <button class="filtro-btn activo" data-capa="banos" aria-pressed="true">🚻 Baños accesibles</button>
+      <button class="filtro-btn activo" data-capa="zonas" aria-pressed="true">🌿 Zonas tranquilas</button>
+      <button class="filtro-btn activo" data-capa="ascensores" aria-pressed="true">🛗 Ascensores</button>
+    </div>
+  </section>
+
+  <!-- MAPA + PANEL -->
+  <div class="mapa-layout">
+    <!-- MAPA SVG -->
+    <section class="mapa-container" aria-label="Mapa del campus">
+      <div class="mapa-header">
+        <h1 class="mapa-titulo">Mapa del Campus</h1>
+        <div class="mapa-controles" role="group" aria-label="Controles del mapa">
+          <button class="ctrl-btn" id="zoomIn" aria-label="Acercar">+</button>
+          <button class="ctrl-btn" id="zoomOut" aria-label="Alejar">−</button>
+          <button class="ctrl-btn" id="resetZoom" aria-label="Restablecer vista">⌖</button>
+        </div>
+      </div>
+
+      <div class="mapa-wrapper" id="mapaWrapper" tabindex="0" aria-label="Mapa interactivo del campus. Usa las teclas de flecha para desplazarte.">
+        <svg id="campusSvg" viewBox="0 0 1024 576" xmlns="http://www.w3.org/2000/svg"
+          role="img" aria-labelledby="mapaTitulo mapaDesc">
+          <title id="mapaTitulo">Mapa Campus Accesible</title>
+          <desc id="mapaDesc">Mapa real del campus universitario con capas de accesibilidad: edificios, rutas, rampas, baños y ascensores.</desc>
+
+          <!-- MAPA REAL DE FONDO -->
+          <image href="assets/mapa-campus-real.png" x="0" y="0" width="1024" height="576" preserveAspectRatio="none"/>
+          <rect width="1024" height="576" fill="#ffffff" opacity="0.14"/>
+
+          <!-- RUTA ACTIVA (se dibuja dinámicamente) -->
+          <g id="rutaActiva"></g>
+
+          <!-- CAPAS DINÁMICAS -->
+          <g id="capaRampas"></g>
+          <g id="capaBanos"></g>
+          <g id="capaZonas"></g>
+          <g id="capaAscensores"></g>
+          <g id="capaEdificios"></g>
+
+          <!-- LEYENDA -->
+          <g transform="translate(10, 10)" role="list" aria-label="Leyenda del mapa">
+            <rect width="170" height="120" rx="6" fill="white" fill-opacity="0.92" stroke="#ddd" stroke-width="1"/>
+            <text x="10" y="22" font-family="DM Sans, sans-serif" font-size="11" font-weight="600" fill="#333">Leyenda</text>
+            <circle cx="20" cy="40" r="7" fill="#2d6a4f"/><text x="32" y="44" font-family="DM Sans" font-size="10" fill="#333">Edificio accesible</text>
+            <circle cx="20" cy="58" r="7" fill="#e07a5f"/><text x="32" y="62" font-family="DM Sans" font-size="10" fill="#333">Edificio sin rampa</text>
+            <rect x="13" y="70" width="14" height="10" fill="#81b29a" rx="2"/><text x="32" y="80" font-family="DM Sans" font-size="10" fill="#333">Rampa</text>
+            <circle cx="20" cy="96" r="5" fill="#457b9d"/><text x="32" y="100" font-family="DM Sans" font-size="10" fill="#333">Baño accesible</text>
+            <circle cx="20" cy="112" r="5" fill="#a8dadc"/><text x="32" y="116" font-family="DM Sans" font-size="10" fill="#333">Zona tranquila</text>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <!-- PANEL LATERAL -->
+    <aside class="panel-lateral" aria-label="Información del campus">
+      <!-- INFO PANEL -->
+      <div class="panel-card" id="panelInfo">
+        <h2 class="panel-titulo">ℹ️ Información</h2>
+        <p class="panel-texto">Selecciona un edificio en el mapa para ver su información, o usa el buscador para encontrar una ubicación.</p>
+        <div class="acciones-rapidas">
+          <h3 class="acciones-titulo">Acciones rápidas</h3>
+          <a href="pages/ruta.html" class="accion-btn" aria-label="Buscar ruta accesible">
+            ♿ Encontrar ruta sin escaleras
+          </a>
+          <a href="pages/reportes.html" class="accion-btn" aria-label="Reportar barrera">
+            ⚠️ Reportar barrera
+          </a>
+          <button class="accion-btn" id="btnVerBanos" aria-label="Ver baños accesibles">
+            🚻 Ver baños accesibles
+          </button>
+          <button class="accion-btn" id="btnVerZonas" aria-label="Ver zonas tranquilas">
+            🌿 Ver zonas tranquilas
+          </button>
+        </div>
+      </div>
+
+      <!-- DETALLE EDIFICIO (oculto por defecto) -->
+      <div class="panel-card hidden" id="panelEdificio" role="region" aria-live="polite">
+        <h2 class="panel-titulo" id="edNombre">Edificio</h2>
+        <p class="panel-texto" id="edDescripcion"></p>
+        <div class="ed-badges" id="edBadges"></div>
+        <div class="ed-acciones">
+          <button class="accion-btn primario" id="btnRutaAqui" aria-label="Obtener ruta a este edificio">
+            🗺 Obtener ruta
+          </button>
+          <button class="accion-btn" id="btnFavorito" aria-label="Guardar en favoritos">
+            ⭐ Guardar en favoritos
+          </button>
+          <button class="accion-btn" id="btnAudioEdificio" aria-label="Escuchar información por audio">
+            🔊 Escuchar información
+          </button>
+        </div>
+      </div>
+
+      <!-- LISTA BAÑOS (oculto por defecto) -->
+      <div class="panel-card hidden" id="panelBanos" role="region" aria-live="polite">
+        <h2 class="panel-titulo">🚻 Baños Accesibles</h2>
+        <ul class="lista-items" id="listaBanos" role="list" aria-label="Lista de baños accesibles"></ul>
+        <button class="cerrar-btn" id="cerrarBanos">← Volver</button>
+      </div>
+
+      <!-- LISTA ZONAS (oculto por defecto) -->
+      <div class="panel-card hidden" id="panelZonas" role="region" aria-live="polite">
+        <h2 class="panel-titulo">🌿 Zonas Tranquilas</h2>
+        <ul class="lista-items" id="listaZonas" role="list" aria-label="Lista de zonas tranquilas"></ul>
+        <button class="cerrar-btn" id="cerrarZonas">← Volver</button>
+      </div>
+
+      <div class="panel-card" id="panelNumeros">
+        <h2 class="panel-titulo">🏷️ Edificios por número</h2>
+        <label for="buscarNumero" class="sr-only">Buscar por número o nombre</label>
+        <input
+          id="buscarNumero"
+          class="search-input"
+          type="search"
+          placeholder="Buscar número o nombre..."
+          autocomplete="off"
+        />
+        <ul id="listaNumeros" class="lista-numeros" aria-label="Lista de edificios por número"></ul>
+        <div id="detalleNumero" class="detalle-numero hidden" aria-live="polite">
+          <h3 id="detNombre"></h3>
+          <p id="detNumero"></p>
+          <div class="ed-badges">
+            <span id="detAscensor" class="ed-badge"></span>
+            <span id="detRampa" class="ed-badge"></span>
+          </div>
+          <button id="btnRutaNumero" class="accion-btn primario">🗺 Ver ruta desde Acceso 1</button>
+          <ul id="detPasosRuta" class="lista-items"></ul>
+        </div>
+      </div>
+
+      <!-- ESTADO SISTEMA -->
+      <div class="panel-card estado-card">
+        <h3 class="panel-titulo-sm">Estado del sistema</h3>
+        <div id="estadoAscensores" class="estado-lista" role="status" aria-live="polite">
+          <div class="loading-mini">Cargando...</div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<!-- MODAL ACCESIBLE -->
+<div class="modal-overlay hidden" id="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitulo">
+  <div class="modal">
+    <h2 class="modal-titulo" id="modalTitulo"></h2>
+    <div class="modal-cuerpo" id="modalCuerpo"></div>
+    <button class="modal-cerrar" id="modalCerrar" aria-label="Cerrar">✕ Cerrar</button>
+  </div>
+</div>
+
+<!-- TOAST NOTIFICACIONES -->
+<div id="toastContainer" aria-live="assertive" aria-atomic="true"></div>
+
+<footer class="footer" role="contentinfo">
+  <p>Campus Accesible · Diseñado para todas las personas · <a href="pages/reportes.html">Reportar problema</a></p>
+</footer>
+
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/mapa.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
